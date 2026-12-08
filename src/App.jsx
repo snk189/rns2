@@ -26,6 +26,7 @@ import {
   ASSESSMENTS,
   buildInitialAssignments,
   getAssignmentMeta,
+  getCurrentTermInfo,
   getLocalTodayIso,
   INITIAL_COURSES,
   INITIAL_NOTIFICATIONS,
@@ -319,6 +320,7 @@ export default function App() {
   }
 
   const todayIso = getLocalTodayIso();
+  const currentTerm = getCurrentTermInfo();
   const pendingAssignmentsCount = assignments.filter((a) => !a.completed).length;
   const overdueAssignmentsCount = assignments.filter(
     (a) => !a.completed && getAssignmentMeta(a, todayIso).isOverdue
@@ -346,7 +348,7 @@ export default function App() {
             activePage={activePage}
             onNavigate={navigateTo}
             student={student}
-            termInfo={TERM_INFO}
+            termInfo={currentTerm}
             unseenResultsCount={unseenResultsCount}
             unreadNotificationsCount={unreadNotificationsCount}
             pendingAssignmentsCount={pendingAssignmentsCount}
@@ -376,7 +378,7 @@ export default function App() {
               {activePage === 'overview' && (
                 <OverviewPage
                   student={student}
-                  termInfo={TERM_INFO}
+                  termInfo={currentTerm}
                   courses={courses}
                   assignments={assignments}
                   todaySessions={todaySessions}

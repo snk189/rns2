@@ -69,13 +69,40 @@ export const INITIAL_STUDENT = {
 
 export const TERM_INFO = {
   semester: 'Fall semester',
-  weekLabel: 'Week 08',
   dateRange: '01 Sep — 19 Dec',
-  weekNumber: 8,
-  totalWeeks: 16,
-  progressPercent: 50,
-  heroDate: 'MONDAY, OCTOBER 20, 2025 · WEEK 08',
 };
+
+const termDateFormat = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+export function getCurrentTermInfo(today = new Date()) {
+  const year = today.getFullYear();
+  const start = Date.UTC(year, 8, 1);
+  const end = Date.UTC(year, 11, 19);
+  const date = Date.UTC(year, today.getMonth(), today.getDate());
+  const dayMs = 86400000;
+  const termDays = (end - start) / dayMs;
+  const elapsedDays = Math.min(termDays, Math.max(0, (date - start) / dayMs));
+  const weekNumber = Math.floor(elapsedDays / 7) + 1;
+  const weekLabel = 'Week ' + String(weekNumber).padStart(2, '0');
+  const status = date < start ? 'Upcoming term' : date > end ? 'Completed term' : 'Current term';
+  const isActive = date >= start && date <= end;
+
+  return {
+    ...TERM_INFO,
+    status,
+    isActive,
+    weekNumber,
+    totalWeeks: Math.ceil((termDays + 1) / 7),
+    weekLabel: isActive ? weekLabel : date < start ? 'Starts 01 Sep' : 'Ended 19 Dec',
+    progressPercent: Math.round(elapsedDays / termDays * 100),
+    heroDate: termDateFormat.format(today).toUpperCase() + (isActive ? ' · ' + weekLabel.toUpperCase() : ''),
+  };
+}
 
 export const INITIAL_COURSES = [
   {

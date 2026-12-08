@@ -237,7 +237,7 @@ export default function Sidebar({
           <div className="term-card">
             <div className="term-kicker">
               <span className="live-dot" aria-hidden="true" />
-              <span>CURRENT TERM</span>
+              <span>{termInfo.status.toUpperCase()}</span>
             </div>
             <div className="term-title">{termInfo.semester}</div>
             <div className="term-dates">

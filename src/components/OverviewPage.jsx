@@ -113,10 +113,12 @@ export default function OverviewPage({
         </div>
 
         <div className="hero-art" aria-hidden="true">
-          <span className="hero-week-pill">
-            {String(termInfo.weekNumber).padStart(2, '0')} /{' '}
-            {String(termInfo.totalWeeks).padStart(2, '0')}
-          </span>
+          {termInfo.isActive && (
+            <span className="hero-week-pill">
+              {String(termInfo.weekNumber).padStart(2, '0')} /{' '}
+              {String(termInfo.totalWeeks).padStart(2, '0')}
+            </span>
+          )}
           <div className="orbit-scene">
             <span className="orbit-ring r1" />
             <span className="orbit-ring r2" />
