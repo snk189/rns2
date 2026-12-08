@@ -238,7 +238,20 @@ export default function Topbar({
                     ? `Results for "${query.trim()}"`
                     : 'Quick jump · Courses & pages'}
                 </span>
-                <span>{searchItems.length} matches</span>
+                <div className="search-dropdown-meta">
+                  <span>{searchItems.length} matches</span>
+                  <button
+                    type="button"
+                    className="link-btn-sm"
+                    aria-label="Close search results"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      setMobileSearchOpen(false);
+                    }}
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
               {searchItems.length === 0 ? (
                 <div className="search-empty">

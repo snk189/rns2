@@ -67,6 +67,8 @@
   color: var(--ink);
   font-weight: 600;
   font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .event-planner .btn-outline:hover {
