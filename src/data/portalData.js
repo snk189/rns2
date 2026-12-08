@@ -20,15 +20,15 @@ export function getGradePoints(grade) {
 }
 
 export function computeTermGpa(courses) {
-  let weightedSum = 0;
+  let weightedTenths = 0;
   let totalCredits = 0;
   for (const course of courses) {
-    const pts = getGradePoints(course.grade);
-    weightedSum += pts * course.credits;
+    const pointsInTenths = Math.round(getGradePoints(course.grade) * 10);
+    weightedTenths += pointsInTenths * course.credits;
     totalCredits += course.credits;
   }
   if (!totalCredits) return '0.00';
-  return (weightedSum / totalCredits).toFixed(2);
+  return (Math.round(weightedTenths * 10 / totalCredits) / 100).toFixed(2);
 }
 
 export function computeTotalCredits(courses) {

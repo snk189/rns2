@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import GpaProjector from './GpaProjector';
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
@@ -409,6 +410,8 @@ export function ResultsPage({ student, courses, assessments, onDownloadTranscrip
           <p className="muted-sm">You're right on track for graduation.</p>
         </article>
       </section>
+
+      <GpaProjector courses={courses} officialGpa={gpa} />
 
       <section className="panel">
         <div className="panel-header">
