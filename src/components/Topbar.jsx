@@ -47,11 +47,15 @@ export default function Topbar({
         setSearchOpen(true);
         setMobileSearchOpen(true);
         setTimeout(() => inputRef.current?.focus(), 20);
+        return;
       }
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' || e.code === 'Escape') {
         setSearchOpen(false);
         setNotifOpen(false);
         setMobileSearchOpen(false);
+        if (document.activeElement === inputRef.current) {
+          inputRef.current?.blur();
+        }
       }
     }
     function handleOutside(e) {
@@ -62,10 +66,10 @@ export default function Topbar({
         setNotifOpen(false);
       }
     }
-    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
     document.addEventListener('mousedown', handleOutside);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
       document.removeEventListener('mousedown', handleOutside);
     };
   }, []);
@@ -203,9 +207,8 @@ export default function Topbar({
               setSearchOpen(true);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') {
+              if (e.key === 'Escape' || e.code === 'Escape') {
                 e.preventDefault();
-                e.stopPropagation();
                 setSearchOpen(false);
                 setMobileSearchOpen(false);
                 inputRef.current?.blur();
@@ -214,6 +217,13 @@ export default function Topbar({
               if (e.key === 'Enter' && searchItems.length > 0) {
                 e.preventDefault();
                 selectResult(searchItems[0]);
+              }
+            }}
+            onKeyUp={(e) => {
+              if (e.key === 'Escape' || e.code === 'Escape') {
+                setSearchOpen(false);
+                setMobileSearchOpen(false);
+                inputRef.current?.blur();
               }
             }}
           />
