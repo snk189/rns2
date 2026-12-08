@@ -3,6 +3,7 @@ import LandingPage from './components/LandingPage';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import OverviewPage from './components/OverviewPage';
+import AssignmentsPage from './components/AssignmentsPage';
 import {
   AttendancePage,
   CoursesPage,
@@ -22,6 +23,9 @@ import {
 } from './components/Modals';
 import {
   ASSESSMENTS,
+  buildInitialAssignments,
+  getAssignmentMeta,
+  getLocalTodayIso,
   INITIAL_COURSES,
   INITIAL_NOTIFICATIONS,
   INITIAL_SETTINGS,
@@ -36,6 +40,7 @@ const VALID_PAGES = new Set([
   'profile',
   'attendance',
   'courses',
+  'assignments',
   'timetable',
   'results',
   'notifications',
@@ -74,6 +79,9 @@ export default function App() {
   const [assessments, setAssessments] = useState(
     saved?.assessments ?? ASSESSMENTS
   );
+  const [assignments, setAssignments] = useState(
+    () => saved?.assignments ?? buildInitialAssignments()
+  );
   const [notifications, setNotifications] = useState(
     saved?.notifications ?? INITIAL_NOTIFICATIONS
   );
@@ -107,6 +115,7 @@ export default function App() {
           language,
           student,
           assessments,
+          assignments,
           notifications,
           settings,
           unseenResultsCount,
@@ -120,6 +129,7 @@ export default function App() {
     language,
     student,
     assessments,
+    assignments,
     notifications,
     settings,
     unseenResultsCount,
@@ -263,6 +273,51 @@ export default function App() {
     showToast('Preferences reset to defaults.');
   }
 
+  function handleAddAssignment({ title, subject, dueDate }) {
+    const newItem = {
+      id: `asgn-${Date.now()}`,
+      title,
+      subject,
+      dueDate,
+      completed: false,
+    };
+    setAssignments((prev) => [newItem, ...prev]);
+    showToast(`Assignment added: "${title}"`);
+  }
+
+  function handleToggleAssignment(id) {
+    let toggledTitle = '';
+    let nextDone = false;
+    setAssignments((prev) =>
+      prev.map((a) => {
+        if (a.id !== id) return a;
+        toggledTitle = a.title;
+        nextDone = !a.completed;
+        return { ...a, completed: nextDone };
+      })
+    );
+    if (toggledTitle) {
+      showToast(
+        nextDone
+          ? `Marked "${toggledTitle}" as completed.`
+          : `Reopened "${toggledTitle}".`
+      );
+    }
+  }
+
+  function handleDeleteAssignment(id) {
+    const target = assignments.find((a) => a.id === id);
+    setAssignments((prev) => prev.filter((a) => a.id !== id));
+    if (target) {
+      showToast(`Removed "${target.title}".`);
+    }
+  }
+
+  const todayIso = getLocalTodayIso();
+  const pendingAssignmentsCount = assignments.filter((a) => !a.completed).length;
+  const overdueAssignmentsCount = assignments.filter(
+    (a) => !a.completed && getAssignmentMeta(a, todayIso).isOverdue
+  ).length;
   const unreadNotificationsCount = notifications.filter((n) => n.unread).length;
   const todaySessions = WEEKLY_TIMETABLE[0].sessions;
 
@@ -289,6 +344,8 @@ export default function App() {
             termInfo={TERM_INFO}
             unseenResultsCount={unseenResultsCount}
             unreadNotificationsCount={unreadNotificationsCount}
+            pendingAssignmentsCount={pendingAssignmentsCount}
+            overdueAssignmentsCount={overdueAssignmentsCount}
             onSignOut={handleSignOut}
             mobileOpen={mobileNavOpen}
             onCloseMobile={() => setMobileNavOpen(false)}
@@ -300,6 +357,7 @@ export default function App() {
               student={student}
               courses={courses}
               assessments={assessments}
+              assignments={assignments}
               notifications={notifications}
               onNavigate={navigateTo}
               onOpenCourse={setSelectedCourse}
@@ -315,9 +373,11 @@ export default function App() {
                   student={student}
                   termInfo={TERM_INFO}
                   courses={courses}
+                  assignments={assignments}
                   todaySessions={todaySessions}
                   onNavigate={navigateTo}
                   onOpenCourse={setSelectedCourse}
+                  onToggleAssignment={handleToggleAssignment}
                 />
               )}
               {activePage === 'profile' && (
@@ -332,6 +392,15 @@ export default function App() {
                   courses={courses}
                   onNavigate={navigateTo}
                   onOpenCourse={setSelectedCourse}
+                />
+              )}
+              {activePage === 'assignments' && (
+                <AssignmentsPage
+                  courses={courses}
+                  assignments={assignments}
+                  onAddAssignment={handleAddAssignment}
+                  onToggleAssignment={handleToggleAssignment}
+                  onDeleteAssignment={handleDeleteAssignment}
                 />
               )}
               {activePage === 'timetable' && (

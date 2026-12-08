@@ -12,6 +12,7 @@ export default function Topbar({
   student,
   courses,
   assessments,
+  assignments,
   notifications,
   onNavigate,
   onOpenCourse,
@@ -75,6 +76,7 @@ export default function Topbar({
       { id: 'pg-profile', kind: 'Page', title: 'My profile', page: 'profile' },
       { id: 'pg-attendance', kind: 'Page', title: 'Attendance', page: 'attendance' },
       { id: 'pg-courses', kind: 'Page', title: 'My courses', page: 'courses' },
+      { id: 'pg-assignments', kind: 'Page', title: 'Assignments & deadlines', page: 'assignments' },
       { id: 'pg-timetable', kind: 'Page', title: 'Weekly timetable', page: 'timetable' },
       { id: 'pg-results', kind: 'Page', title: 'Academic results & transcript', page: 'results' },
       { id: 'pg-notifications', kind: 'Page', title: 'Notifications', page: 'notifications' },
@@ -104,7 +106,20 @@ export default function Topbar({
         page: 'timetable',
       }))
     );
-    const all = [...courseItems, ...pages, ...assessmentItems, ...sessionItems];
+    const assignmentItems = (assignments || []).map((a) => ({
+      id: `asgn-${a.id}`,
+      kind: 'Assignment',
+      title: a.title,
+      subtitle: `${a.subject} · Due ${a.dueDate}`,
+      page: 'assignments',
+    }));
+    const all = [
+      ...courseItems,
+      ...pages,
+      ...assignmentItems,
+      ...assessmentItems,
+      ...sessionItems,
+    ];
     const q = query.trim().toLowerCase();
     if (!q) return all.slice(0, 8);
     return all.filter(
@@ -113,7 +128,7 @@ export default function Topbar({
         (item.subtitle && item.subtitle.toLowerCase().includes(q)) ||
         item.kind.toLowerCase().includes(q)
     );
-  }, [query, courses, assessments]);
+  }, [query, courses, assessments, assignments]);
 
   function selectResult(item) {
     setSearchOpen(false);

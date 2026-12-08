@@ -4,6 +4,7 @@ import {
   ArrowUpRightIcon,
   BookIcon,
   CalendarIcon,
+  CheckIcon,
   ChevronDownIcon,
   GradCapIcon,
 } from './Icons';
@@ -11,7 +12,9 @@ import {
   computeAttendanceDelta,
   computeTermGpa,
   computeTotalCredits,
+  getAssignmentMeta,
   getGradePoints,
+  getLocalTodayIso,
   getSessionStatus,
   WEEKLY_ACTIVITY,
 } from '../data/portalData';
@@ -20,9 +23,11 @@ export default function OverviewPage({
   student,
   termInfo,
   courses,
+  assignments,
   todaySessions,
   onNavigate,
   onOpenCourse,
+  onToggleAssignment,
 }) {
   const [activityRange, setActivityRange] = useState('thisWeek');
   const [activityMenuOpen, setActivityMenuOpen] = useState(false);
@@ -480,6 +485,85 @@ export default function OverviewPage({
           </button>
         </section>
       </div>
+
+      <section className="panel" aria-label="Upcoming assignment deadlines">
+        <div className="panel-header">
+          <div>
+            <div className="mono-kicker">ASSIGNMENT TRACKER</div>
+            <div className="panel-title-row">
+              <h2>Upcoming deadlines</h2>
+              {(() => {
+                const todayIso = getLocalTodayIso();
+                const overdueCnt = assignments.filter(
+                  (a) => !a.completed && getAssignmentMeta(a, todayIso).isOverdue
+                ).length;
+                return overdueCnt > 0 ? (
+                  <span className="deadline-pill overdue">{overdueCnt} OVERDUE</span>
+                ) : (
+                  <span className="today-pill">ON TRACK</span>
+                );
+              })()}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="text-link-btn"
+            onClick={() => onNavigate('assignments')}
+          >
+            <span>Open assignment tracker</span>
+            <ArrowRightIcon size={13} />
+          </button>
+        </div>
+
+        <div className="overview-assignments-list">
+          {(() => {
+            const todayIso = getLocalTodayIso();
+            const previewItems = assignments
+              .map((item) => ({ ...item, meta: getAssignmentMeta(item, todayIso) }))
+              .sort((a, b) => {
+                if (a.completed !== b.completed) return a.completed ? 1 : -1;
+                return a.dueDate.localeCompare(b.dueDate);
+              })
+              .slice(0, 3);
+            return previewItems.map((item) => (
+              <div
+                key={item.id}
+                className={`assignment-card compact ${item.meta.isOverdue ? 'overdue' : ''} ${
+                  item.completed ? 'completed' : ''
+                }`}
+              >
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={item.completed}
+                  aria-label={
+                    item.completed
+                      ? `Mark "${item.title}" as incomplete`
+                      : `Mark "${item.title}" as completed`
+                  }
+                  className={`check-toggle ${item.completed ? 'checked' : ''}`}
+                  onClick={() => onToggleAssignment(item.id)}
+                >
+                  {item.completed && <CheckIcon size={12} />}
+                </button>
+                <div className="assignment-main">
+                  <div className="assignment-title-row">
+                    <strong className="assignment-title">{item.title}</strong>
+                    <span className={`deadline-pill ${item.meta.statusKind}`}>
+                      {item.meta.statusLabel}
+                    </span>
+                  </div>
+                  <div className="assignment-sub-row">
+                    <span>{item.subject}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="assignment-date">Due {item.meta.formattedDate}</span>
+                  </div>
+                </div>
+              </div>
+            ));
+          })()}
+        </div>
+      </section>
 
       <div className="help-strip">
         <span>Need a hand?</span>

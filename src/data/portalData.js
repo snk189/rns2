@@ -600,4 +600,159 @@ export const PAGE_BREADCRUMBS = {
   notifications: { section: 'My space', title: 'Notifications' },
   support: { section: 'Campus tools', title: 'Help & support' },
   settings: { section: 'Account', title: 'Settings' },
+  assignments: { section: 'My space', title: 'Assignments' },
 };
+
+export function getLocalTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function addDaysIso(baseIso, offsetDays) {
+  const [y, m, d] = baseIso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + offsetDays);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
+    dt.getDate()
+  ).padStart(2, '0')}`;
+}
+
+export function validateAssignmentInput({ title, subject, dueDate }) {
+  const cleanTitle = String(title || '').trim();
+  const cleanSubject = String(subject || '').trim();
+  const cleanDate = String(dueDate || '').trim();
+  const errors = {};
+
+  if (!cleanTitle) {
+    errors.title = 'Please enter an assignment title.';
+  } else if (cleanTitle.replace(/[^a-zA-Z0-9]/g, '').length < 2) {
+    errors.title = 'Title must contain at least 2 letters or numbers.';
+  }
+
+  if (!cleanSubject) {
+    errors.subject = 'Please enter or select a subject.';
+  } else if (cleanSubject.replace(/[^a-zA-Z0-9]/g, '').length < 2) {
+    errors.subject = 'Subject must contain at least 2 letters or numbers.';
+  }
+
+  if (!cleanDate) {
+    errors.dueDate = 'Please choose a due date.';
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
+    errors.dueDate = 'Please enter a valid date (YYYY-MM-DD).';
+  } else {
+    const [y, m, d] = cleanDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const isRealDate =
+      y >= 2020 &&
+      y <= 2100 &&
+      dt.getFullYear() === y &&
+      dt.getMonth() === m - 1 &&
+      dt.getDate() === d;
+    if (!isRealDate) {
+      errors.dueDate = 'Please enter a valid calendar due date (2020–2100).';
+    }
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    errors,
+    cleaned: {
+      title: cleanTitle,
+      subject: cleanSubject,
+      dueDate: cleanDate,
+    },
+  };
+}
+
+export function getAssignmentMeta(assignment, todayIso = getLocalTodayIso()) {
+  const [ty, tm, td] = todayIso.split('-').map(Number);
+  const [dy, dm, dd] = String(assignment.dueDate || todayIso)
+    .split('-')
+    .map(Number);
+  const todayUtc = Date.UTC(ty, tm - 1, td);
+  const dueUtc = Date.UTC(dy, dm - 1, dd);
+  const daysDiff = Math.round((dueUtc - todayUtc) / 86400000);
+
+  const isOverdue = !assignment.completed && daysDiff < 0;
+  const isDueToday = !assignment.completed && daysDiff === 0;
+  const isDueSoon = !assignment.completed && daysDiff > 0 && daysDiff <= 3;
+
+  const formattedDate = new Date(dy, dm - 1, dd).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  let statusLabel = '';
+  let statusKind = 'upcoming';
+  if (assignment.completed) {
+    statusLabel = 'Completed';
+    statusKind = 'completed';
+  } else if (isOverdue) {
+    const lateDays = Math.abs(daysDiff);
+    statusLabel = `Overdue · ${lateDays}d late`;
+    statusKind = 'overdue';
+  } else if (isDueToday) {
+    statusLabel = 'Due today';
+    statusKind = 'due-today';
+  } else if (isDueSoon) {
+    statusLabel = `Due in ${daysDiff}d`;
+    statusKind = 'due-soon';
+  } else {
+    statusLabel = `Due in ${daysDiff}d`;
+    statusKind = 'upcoming';
+  }
+
+  return {
+    daysDiff,
+    isOverdue,
+    isDueToday,
+    isDueSoon,
+    formattedDate,
+    statusLabel,
+    statusKind,
+  };
+}
+
+export function buildInitialAssignments() {
+  const today = getLocalTodayIso();
+  return [
+    {
+      id: 'asgn-1',
+      title: 'Graph traversal writeup',
+      subject: 'CS 210 · Data Structures & Algorithms',
+      dueDate: addDaysIso(today, -3),
+      completed: false,
+    },
+    {
+      id: 'asgn-2',
+      title: 'Hypothesis testing lab',
+      subject: 'MA 202 · Applied Statistics',
+      dueDate: addDaysIso(today, -1),
+      completed: false,
+    },
+    {
+      id: 'asgn-3',
+      title: 'Usability heuristic report',
+      subject: 'CS 241 · Human–Computer Interaction',
+      dueDate: addDaysIso(today, 2),
+      completed: false,
+    },
+    {
+      id: 'asgn-4',
+      title: 'Methodology peer critique',
+      subject: 'RS 105 · Research Methods',
+      dueDate: addDaysIso(today, 6),
+      completed: false,
+    },
+    {
+      id: 'asgn-5',
+      title: 'Interface study prototype',
+      subject: 'CS 241 · Human–Computer Interaction',
+      dueDate: addDaysIso(today, -5),
+      completed: true,
+    },
+  ];
+}

@@ -5,6 +5,7 @@ import {
   BookIcon,
   CalendarIcon,
   ChevronDownIcon,
+  ClipboardCheckIcon,
   CloseIcon,
   FileTextIcon,
   HelpIcon,
@@ -22,6 +23,8 @@ export default function Sidebar({
   termInfo,
   unseenResultsCount,
   unreadNotificationsCount,
+  pendingAssignmentsCount,
+  overdueAssignmentsCount,
   onSignOut,
   mobileOpen,
   onCloseMobile,
@@ -66,6 +69,18 @@ export default function Sidebar({
     { id: 'profile', label: 'My profile', icon: UserIcon },
     { id: 'attendance', label: 'Attendance', icon: CalendarIcon },
     { id: 'courses', label: 'My courses', icon: BookIcon },
+    {
+      id: 'assignments',
+      label: 'Assignments',
+      icon: ClipboardCheckIcon,
+      badge:
+        overdueAssignmentsCount > 0
+          ? overdueAssignmentsCount
+          : pendingAssignmentsCount > 0
+          ? pendingAssignmentsCount
+          : null,
+      alertBadge: overdueAssignmentsCount > 0,
+    },
     {
       id: 'results',
       label: 'Results',
@@ -183,7 +198,11 @@ export default function Sidebar({
                   >
                     <Icon size={15} />
                     <span className="nav-label">{item.label}</span>
-                    {item.badge && <span className="nav-badge">{item.badge}</span>}
+                    {item.badge && (
+                      <span className={`nav-badge ${item.alertBadge ? 'alert' : ''}`}>
+                        {item.badge}
+                      </span>
+                    )}
                     {item.dot && (
                       <span
                         className="nav-dot"
