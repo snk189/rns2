@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { CheckIcon, TrashIcon } from './Icons';
 import {
   getAssignmentMeta,
@@ -18,6 +18,7 @@ export default function AssignmentsPage({
   const [dueDate, setDueDate] = useState('');
   const [errors, setErrors] = useState({});
   const [filter, setFilter] = useState('all');
+  const dueInputRef = useRef(null);
 
   const todayIso = getLocalTodayIso();
 
@@ -74,7 +75,14 @@ export default function AssignmentsPage({
 
   function handleSubmit(e) {
     e.preventDefault();
-    const check = validateAssignmentInput({ title, subject, dueDate });
+    const dueBadInput = Boolean(dueInputRef.current?.validity?.badInput);
+    const check = validateAssignmentInput({
+      title,
+      subject,
+      dueDate,
+      dueBadInput,
+      existingAssignments: assignments,
+    });
     if (!check.valid) {
       setErrors(check.errors);
       return;
@@ -147,7 +155,9 @@ export default function AssignmentsPage({
                 aria-invalid={Boolean(errors.title)}
                 onChange={(e) => {
                   setTitle(e.target.value);
-                  if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
+                  if (errors.title || errors.form) {
+                    setErrors((prev) => ({ ...prev, title: '', form: '' }));
+                  }
                 }}
               />
               {errors.title && (
@@ -168,7 +178,9 @@ export default function AssignmentsPage({
                 aria-invalid={Boolean(errors.subject)}
                 onChange={(e) => {
                   setSubject(e.target.value);
-                  if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
+                  if (errors.subject || errors.form) {
+                    setErrors((prev) => ({ ...prev, subject: '', form: '' }));
+                  }
                 }}
               />
               <datalist id="northstar-subject-list">
@@ -186,15 +198,18 @@ export default function AssignmentsPage({
             <div className="field-group">
               <label htmlFor="asgn-due">Due date</label>
               <input
+                ref={dueInputRef}
                 id="asgn-due"
                 type="date"
-                min="2020-01-01"
-                max="2100-12-31"
+                min="2025-01-01"
+                max="2028-12-31"
                 value={dueDate}
                 aria-invalid={Boolean(errors.dueDate)}
                 onChange={(e) => {
                   setDueDate(e.target.value);
-                  if (errors.dueDate) setErrors((prev) => ({ ...prev, dueDate: '' }));
+                  if (errors.dueDate || errors.form) {
+                    setErrors((prev) => ({ ...prev, dueDate: '', form: '' }));
+                  }
                 }}
               />
               {errors.dueDate && (
@@ -204,6 +219,12 @@ export default function AssignmentsPage({
               )}
             </div>
           </div>
+
+          {errors.form && (
+            <div className="inline-notice error" role="alert">
+              {errors.form}
+            </div>
+          )}
 
           <div className="assignment-form-footer">
             <div className="subject-chips" aria-label="Quick subject presets">
@@ -217,7 +238,9 @@ export default function AssignmentsPage({
                     className={`subject-chip ${subject === full ? 'active' : ''}`}
                     onClick={() => {
                       setSubject(full);
-                      if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
+                      if (errors.subject || errors.form) {
+                        setErrors((prev) => ({ ...prev, subject: '', form: '' }));
+                      }
                     }}
                   >
                     {c.code}

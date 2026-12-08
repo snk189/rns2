@@ -109,9 +109,14 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
   const [draft, setDraft] = useState(() => plan ?? emptyDraft);
   const [error, setError] = useState('');
   const today = getLocalTodayIso();
-  const conflicts = plan
-    ? getEventConflicts({ ...plan, timetable: WEEKLY_TIMETABLE, assignments })
-    : null;
+  let conflicts = null;
+  if (plan) {
+    try {
+      conflicts = getEventConflicts({ ...plan, timetable: WEEKLY_TIMETABLE, assignments });
+    } catch {
+      conflicts = null;
+    }
+  }
   const attending = new Set(plan?.attending);
   const classesAttending = conflicts?.classes.filter((session) => attending.has(session.id)).length ?? 0;
   const projection = conflicts

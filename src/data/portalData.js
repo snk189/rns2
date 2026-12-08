@@ -622,25 +622,40 @@ export function addDaysIso(baseIso, offsetDays) {
   ).padStart(2, '0')}`;
 }
 
-export function validateAssignmentInput({ title, subject, dueDate }) {
+export function validateAssignmentInput({
+  title,
+  subject,
+  dueDate,
+  dueBadInput = false,
+  existingAssignments = [],
+}) {
   const cleanTitle = String(title || '').trim();
   const cleanSubject = String(subject || '').trim();
   const cleanDate = String(dueDate || '').trim();
   const errors = {};
 
+  const titleLetters = (cleanTitle.match(/[a-zA-Z]/g) || []).length;
+  const subjectLetters = (cleanSubject.match(/[a-zA-Z]/g) || []).length;
+
   if (!cleanTitle) {
     errors.title = 'Please enter an assignment title.';
-  } else if (cleanTitle.replace(/[^a-zA-Z0-9]/g, '').length < 2) {
-    errors.title = 'Title must contain at least 2 letters or numbers.';
+  } else if (cleanTitle.length > 80) {
+    errors.title = 'Title must be 80 characters or fewer.';
+  } else if (titleLetters < 2) {
+    errors.title = 'Enter a valid title containing at least 2 letters (not numbers or symbols only).';
   }
 
   if (!cleanSubject) {
     errors.subject = 'Please enter or select a subject.';
-  } else if (cleanSubject.replace(/[^a-zA-Z0-9]/g, '').length < 2) {
-    errors.subject = 'Subject must contain at least 2 letters or numbers.';
+  } else if (cleanSubject.length > 80) {
+    errors.subject = 'Subject must be 80 characters or fewer.';
+  } else if (subjectLetters < 2) {
+    errors.subject = 'Enter a valid subject containing at least 2 letters (e.g., CS 210 or Physics).';
   }
 
-  if (!cleanDate) {
+  if (dueBadInput) {
+    errors.dueDate = 'The due date entered is incomplete or not a valid calendar date.';
+  } else if (!cleanDate) {
     errors.dueDate = 'Please choose a due date.';
   } else if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
     errors.dueDate = 'Please enter a valid date (YYYY-MM-DD).';
@@ -648,13 +663,25 @@ export function validateAssignmentInput({ title, subject, dueDate }) {
     const [y, m, d] = cleanDate.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
     const isRealDate =
-      y >= 2020 &&
-      y <= 2100 &&
+      y >= 2025 &&
+      y <= 2028 &&
       dt.getFullYear() === y &&
       dt.getMonth() === m - 1 &&
       dt.getDate() === d;
     if (!isRealDate) {
-      errors.dueDate = 'Please enter a valid calendar due date (2020–2100).';
+      errors.dueDate = 'Please enter a valid academic due date between 2025 and 2028.';
+    }
+  }
+
+  if (Object.keys(errors).length === 0) {
+    const isDuplicate = existingAssignments.some(
+      (item) =>
+        item.title.trim().toLowerCase() === cleanTitle.toLowerCase() &&
+        item.subject.trim().toLowerCase() === cleanSubject.toLowerCase() &&
+        item.dueDate === cleanDate
+    );
+    if (isDuplicate) {
+      errors.form = 'This exact assignment (same title, subject, and due date) is already tracked.';
     }
   }
 

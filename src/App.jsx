@@ -391,7 +391,9 @@ export default function App() {
                   onOpenEditProfile={() => setEditProfileOpen(true)}
                 />
               )}
-              {activePage === 'attendance' && <AttendancePage />}
+              {activePage === 'attendance' && (
+                <AttendancePage onNavigate={navigateTo} />
+              )}
               {activePage === 'courses' && (
                 <CoursesPage
                   courses={courses}

@@ -73,7 +73,7 @@ export function ProfilePage({ student, onOpenEditProfile }) {
   );
 }
 
-export function AttendancePage() {
+export function AttendancePage({ onNavigate }) {
   const [semester, setSemester] = useState('fall');
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -234,6 +234,19 @@ export function AttendancePage() {
             </div>
           ))}
         </div>
+        {onNavigate && (
+          <div className="panel-footer-row">
+            <span className="muted-sm">Planning to attend an upcoming event or conference?</span>
+            <button
+              type="button"
+              className="text-link-btn"
+              onClick={() => onNavigate('event-planner')}
+            >
+              <span>Check attendance impact (Can I Go?)</span>
+              <ArrowRightIcon size={13} />
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );
