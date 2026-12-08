@@ -81,6 +81,7 @@ export default function Topbar({
       { id: 'pg-attendance', kind: 'Page', title: 'Attendance', page: 'attendance' },
       { id: 'pg-courses', kind: 'Page', title: 'My courses', page: 'courses' },
       { id: 'pg-assignments', kind: 'Page', title: 'Assignments & deadlines', page: 'assignments' },
+      { id: 'pg-event-planner', kind: 'Page', title: 'Can I Go? · Event planner', page: 'event-planner' },
       { id: 'pg-timetable', kind: 'Page', title: 'Weekly timetable', page: 'timetable' },
       { id: 'pg-results', kind: 'Page', title: 'Academic results & transcript', page: 'results' },
       { id: 'pg-notifications', kind: 'Page', title: 'Notifications', page: 'notifications' },

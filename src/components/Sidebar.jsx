@@ -81,6 +81,7 @@ export default function Sidebar({
           : null,
       alertBadge: overdueAssignmentsCount > 0,
     },
+    { id: 'event-planner', label: 'Can I Go?', icon: CalendarIcon },
     {
       id: 'results',
       label: 'Results',

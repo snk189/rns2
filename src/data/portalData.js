@@ -315,6 +315,8 @@ export const WEEKLY_ACTIVITY = {
   },
 };
 
+export const MINIMUM_ATTENDANCE_PERCENT = 85;
+
 export const ATTENDANCE_DATA = {
   fall: {
     id: 'fall',
@@ -601,6 +603,7 @@ export const PAGE_BREADCRUMBS = {
   support: { section: 'Campus tools', title: 'Help & support' },
   settings: { section: 'Account', title: 'Settings' },
   assignments: { section: 'My space', title: 'Assignments' },
+  'event-planner': { section: 'My space', title: 'Can I Go?' },
 };
 
 export function getLocalTodayIso() {

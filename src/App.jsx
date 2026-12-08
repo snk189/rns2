@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import OverviewPage from './components/OverviewPage';
 import AssignmentsPage from './components/AssignmentsPage';
+import EventPlannerPage from './components/EventPlannerPage';
 import {
   AttendancePage,
   CoursesPage,
@@ -41,6 +42,7 @@ const VALID_PAGES = new Set([
   'attendance',
   'courses',
   'assignments',
+  'event-planner',
   'timetable',
   'results',
   'notifications',
@@ -82,6 +84,7 @@ export default function App() {
   const [assignments, setAssignments] = useState(
     () => saved?.assignments ?? buildInitialAssignments()
   );
+  const [eventPlan, setEventPlan] = useState(saved?.eventPlan ?? null);
   const [notifications, setNotifications] = useState(
     saved?.notifications ?? INITIAL_NOTIFICATIONS
   );
@@ -116,6 +119,7 @@ export default function App() {
           student,
           assessments,
           assignments,
+          eventPlan,
           notifications,
           settings,
           unseenResultsCount,
@@ -130,6 +134,7 @@ export default function App() {
     student,
     assessments,
     assignments,
+    eventPlan,
     notifications,
     settings,
     unseenResultsCount,
@@ -401,6 +406,14 @@ export default function App() {
                   onAddAssignment={handleAddAssignment}
                   onToggleAssignment={handleToggleAssignment}
                   onDeleteAssignment={handleDeleteAssignment}
+                />
+              )}
+              {activePage === 'event-planner' && (
+                <EventPlannerPage
+                  assignments={assignments}
+                  plan={eventPlan}
+                  onChangePlan={setEventPlan}
+                  onNavigate={navigateTo}
                 />
               )}
               {activePage === 'timetable' && (
