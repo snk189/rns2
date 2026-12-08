@@ -321,12 +321,12 @@ export const ATTENDANCE_DATA = {
   fall: {
     id: 'fall',
     label: 'Fall semester',
-    overall: '82.6%',
-    requirementNote: 'Below the 85% university requirement',
-    attended: '19 / 23',
+    overall: '86%',
+    requirementNote: 'Above the 85% university requirement',
+    attended: '43 / 50',
     attendedNote: 'Across 4 enrolled courses',
-    absences: '04',
-    absencesNote: '2 excused · 2 unexcused',
+    absences: '07',
+    absencesNote: '2 excused · 5 unexcused',
     weekly: [
       { week: 'Sep 01', present: 67, absent: 33 },
       { week: 'Sep 08', present: 100, absent: 0 },
