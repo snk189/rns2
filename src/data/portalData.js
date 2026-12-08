@@ -172,6 +172,26 @@ export const INITIAL_COURSES = [
   },
 ];
 
+const coursesByCode = new Map(INITIAL_COURSES.map((course) => [course.code, course]));
+
+function timetableSession(id, courseCode, type, startMinutes, endMinutes) {
+  const course = coursesByCode.get(courseCode);
+  const hours = Math.floor(startMinutes / 60);
+  const clockHour = String(hours % 12 || 12).padStart(2, '0');
+  const clockMinute = String(startMinutes % 60).padStart(2, '0');
+  return {
+    id,
+    time: clockHour + ':' + clockMinute,
+    period: hours < 12 ? 'AM' : 'PM',
+    startMinutes,
+    endMinutes,
+    title: course.title,
+    meta: courseCode + ' · ' + type,
+    room: course.location,
+    accent: course.accent,
+  };
+}
+
 export const WEEKLY_TIMETABLE = [
   {
     day: 'Monday',
@@ -210,12 +230,14 @@ export const WEEKLY_TIMETABLE = [
         room: 'Innovation Hub',
         accent: 'peach',
       },
+      timetableSession('mon-4', 'MA 202', 'Tutorial', 15 * 60 + 30, 16 * 60 + 30),
     ],
   },
   {
     day: 'Tuesday',
     isToday: false,
     sessions: [
+      timetableSession('tue-2', 'CS 241', 'Workshop', 8 * 60 + 45, 9 * 60 + 45),
       {
         id: 'tue-1',
         time: '10:00',
@@ -227,12 +249,15 @@ export const WEEKLY_TIMETABLE = [
         room: 'Science Hall 03',
         accent: 'blue',
       },
+      timetableSession('tue-3', 'RS 105', 'Tutorial', 11 * 60 + 30, 12 * 60 + 30),
+      timetableSession('tue-4', 'CS 210', 'Practice', 14 * 60, 15 * 60),
     ],
   },
   {
     day: 'Wednesday',
     isToday: false,
     sessions: [
+      timetableSession('wed-2', 'MA 202', 'Workshop', 10 * 60, 11 * 60 + 15),
       {
         id: 'wed-1',
         time: '01:00',
@@ -244,12 +269,15 @@ export const WEEKLY_TIMETABLE = [
         room: 'Computing Lab 01',
         accent: 'mint',
       },
+      timetableSession('wed-3', 'CS 241', 'Seminar', 14 * 60 + 45, 15 * 60 + 45),
+      timetableSession('wed-4', 'RS 105', 'Practice', 16 * 60, 17 * 60),
     ],
   },
   {
     day: 'Thursday',
     isToday: false,
     sessions: [
+      timetableSession('thu-2', 'CS 210', 'Tutorial', 9 * 60, 10 * 60),
       {
         id: 'thu-1',
         time: '11:00',
@@ -261,12 +289,17 @@ export const WEEKLY_TIMETABLE = [
         room: 'Innovation Hub',
         accent: 'peach',
       },
+      timetableSession('thu-3', 'CS 241', 'Practice', 12 * 60 + 30, 13 * 60 + 30),
+      timetableSession('thu-4', 'MA 202', 'Seminar', 14 * 60, 15 * 60),
     ],
   },
   {
     day: 'Friday',
     isToday: false,
     sessions: [
+      timetableSession('fri-2', 'MA 202', 'Problem solving', 9 * 60, 10 * 60),
+      timetableSession('fri-3', 'CS 210', 'Workshop', 10 * 60 + 15, 11 * 60 + 15),
+      timetableSession('fri-4', 'RS 105', 'Research clinic', 11 * 60 + 30, 12 * 60 + 30),
       {
         id: 'fri-1',
         time: '02:30',

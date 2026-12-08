@@ -183,11 +183,18 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
     const startDate = addDaysIso(today, (8 - weekday) % 7);
     const endDate = addDaysIso(startDate, 2);
     const { classes } = getEventConflicts({ startDate, endDate, timetable: WEEKLY_TIMETABLE, assignments });
+    const { minimumClassesToAttend } = getAttendanceProjection({
+      attended,
+      total,
+      classCount: classes.length,
+      minimumPercent: MINIMUM_ATTENDANCE_PERCENT,
+    });
+    const plannedCount = Math.min(classes.length, Math.max(0, minimumClassesToAttend - 1));
     const example = {
       name: 'Hackathon',
       startDate,
       endDate,
-      attending: classes.slice(0, -1).map((session) => session.id),
+      attending: classes.slice(0, plannedCount).map((session) => session.id),
     };
     setDraft(example);
     setError('');
