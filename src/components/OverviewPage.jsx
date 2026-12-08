@@ -15,9 +15,11 @@ import {
   computeTermGpa,
   computeTotalCredits,
   getAssignmentMeta,
+  getGradeAccent,
   getGradePoints,
   getLocalTodayIso,
   getSessionStatus,
+  getSubjectAccent,
   WEEKLY_ACTIVITY,
 } from '../data/portalData';
 
@@ -233,11 +235,14 @@ export default function OverviewPage({
                 onClick={() => onOpenCourse(course)}
               >
                 <span className="gp-course">
+                  <span className={`accent-dot ${course.accent}`} aria-hidden="true" />
                   <span className="gp-code">{course.code}</span>
                   <span className="gp-title">{course.title}</span>
                 </span>
                 <span className="gp-right">
-                  <span className="gp-letter">{course.grade}</span>
+                  <span className={`grade-pill ${getGradeAccent(course.grade)}`}>
+                    {course.grade}
+                  </span>
                   <span className="gp-pts">{pts} pts</span>
                 </span>
               </button>
@@ -437,8 +442,12 @@ export default function OverviewPage({
                 onClick={() => onOpenCourse(course)}
               >
                 <div className="mini-course-top">
-                  <span className="course-code-pill">{course.code}</span>
-                  <span className="grade-pill">{course.grade}</span>
+                  <span className={`course-code-pill accent-${course.accent}`}>
+                    {course.code}
+                  </span>
+                  <span className={`grade-pill ${getGradeAccent(course.grade)}`}>
+                    {course.grade}
+                  </span>
                 </div>
                 <strong>{course.title}</strong>
                 <span className="mini-course-prof">{course.instructor}</span>
@@ -553,7 +562,9 @@ export default function OverviewPage({
                     </span>
                   </div>
                   <div className="assignment-sub-row">
-                    <span>{item.subject}</span>
+                    <span className={`subject-pill accent-${getSubjectAccent(item.subject)}`}>
+                      {item.subject}
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span className="assignment-date">Due {item.meta.formattedDate}</span>
                   </div>

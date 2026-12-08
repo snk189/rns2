@@ -5,7 +5,13 @@ import {
   MenuIcon,
   SearchIcon,
 } from './Icons';
-import { PAGE_BREADCRUMBS, WEEKLY_TIMETABLE } from '../data/portalData';
+import {
+  getAssignmentMeta,
+  getLocalTodayIso,
+  getSubjectAccent,
+  PAGE_BREADCRUMBS,
+  WEEKLY_TIMETABLE,
+} from '../data/portalData';
 
 export default function Topbar({
   activePage,
@@ -88,9 +94,12 @@ export default function Topbar({
       { id: 'pg-support', kind: 'Page', title: 'Help & support', page: 'support' },
       { id: 'pg-settings', kind: 'Page', title: 'Settings & preferences', page: 'settings' },
     ];
+    const todayIso = getLocalTodayIso();
     const courseItems = courses.map((c) => ({
       id: `course-${c.id}`,
       kind: 'Course',
+      kindKey: 'course',
+      accent: c.accent || getSubjectAccent(c.code),
       title: `${c.code} · ${c.title}`,
       subtitle: `${c.instructor} · ${c.location}`,
       course: c,
@@ -98,6 +107,8 @@ export default function Topbar({
     const assessmentItems = assessments.map((a) => ({
       id: `res-${a.id}`,
       kind: 'Result',
+      kindKey: 'result',
+      accent: getSubjectAccent(a.course),
       title: `${a.title} (${a.grade})`,
       subtitle: `${a.course} · ${a.score} · ${a.date}`,
       page: 'results',
@@ -106,21 +117,29 @@ export default function Topbar({
       day.sessions.map((s) => ({
         id: `sched-${s.id}`,
         kind: 'Schedule',
+        kindKey: 'schedule',
+        accent: s.accent || getSubjectAccent(s.meta),
         title: `${day.day} ${s.time} ${s.period} · ${s.title}`,
         subtitle: `${s.meta} · ${s.room}`,
         page: 'timetable',
       }))
     );
-    const assignmentItems = (assignments || []).map((a) => ({
-      id: `asgn-${a.id}`,
-      kind: 'Assignment',
-      title: a.title,
-      subtitle: `${a.subject} · Due ${a.dueDate}`,
-      page: 'assignments',
-    }));
+    const assignmentItems = (assignments || []).map((a) => {
+      const meta = getAssignmentMeta(a, todayIso);
+      return {
+        id: `asgn-${a.id}`,
+        kind: meta.isOverdue ? 'Overdue' : 'Assignment',
+        kindKey: meta.isOverdue ? 'assignment-overdue' : 'assignment',
+        accent: getSubjectAccent(a.subject),
+        statusLabel: meta.statusLabel,
+        title: a.title,
+        subtitle: `${a.subject} · Due ${a.dueDate} · ${meta.statusLabel}`,
+        page: 'assignments',
+      };
+    });
     const all = [
       ...courseItems,
-      ...pages,
+      ...pages.map((p) => ({ ...p, kindKey: 'page' })),
       ...assignmentItems,
       ...assessmentItems,
       ...sessionItems,
@@ -266,7 +285,15 @@ export default function Topbar({
                     className="search-result-row"
                     onClick={() => selectResult(item)}
                   >
-                    <span className="search-kind">{item.kind}</span>
+                    <span className={`search-kind kind-${item.kindKey || 'page'}`}>
+                      {item.kind}
+                    </span>
+                    {item.accent && (
+                      <span
+                        className={`accent-dot ${item.accent}`}
+                        aria-hidden="true"
+                      />
+                    )}
                     <span className="search-result-text">
                       <strong>{item.title}</strong>
                       {item.subtitle && <small>{item.subtitle}</small>}

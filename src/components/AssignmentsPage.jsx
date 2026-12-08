@@ -3,6 +3,7 @@ import { CheckIcon, TrashIcon } from './Icons';
 import {
   getAssignmentMeta,
   getLocalTodayIso,
+  getSubjectAccent,
   validateAssignmentInput,
 } from '../data/portalData';
 
@@ -235,7 +236,7 @@ export default function AssignmentsPage({
                   <button
                     key={c.id}
                     type="button"
-                    className={`subject-chip ${subject === full ? 'active' : ''}`}
+                    className={`subject-chip chip-${c.accent} ${subject === full ? 'active' : ''}`}
                     onClick={() => {
                       setSubject(full);
                       if (errors.subject || errors.form) {
@@ -243,6 +244,7 @@ export default function AssignmentsPage({
                       }
                     }}
                   >
+                    <span className={`accent-dot ${c.accent}`} aria-hidden="true" />
                     {c.code}
                   </button>
                 );
@@ -343,7 +345,9 @@ export default function AssignmentsPage({
                       </span>
                     </div>
                     <div className="assignment-sub-row">
-                      <span>{item.subject}</span>
+                      <span className={`subject-pill accent-${getSubjectAccent(item.subject)}`}>
+                        {item.subject}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span className="assignment-date">Due {meta.formattedDate}</span>
                     </div>

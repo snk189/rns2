@@ -1138,12 +1138,43 @@ button {
 .search-kind {
   font-family: var(--mono);
   font-size: 9.5px;
+  font-weight: 600;
   text-transform: uppercase;
   color: var(--green);
   background: #edf4e9;
   border-radius: 5px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   flex-shrink: 0;
+}
+
+.search-kind.kind-course {
+  background: #e7f2eb;
+  color: #275b40;
+}
+
+.search-kind.kind-assignment {
+  background: #fbf0df;
+  color: #8f5316;
+}
+
+.search-kind.kind-assignment-overdue {
+  background: #fae2da;
+  color: #9e3118;
+}
+
+.search-kind.kind-result {
+  background: #f0edfa;
+  color: #594a8b;
+}
+
+.search-kind.kind-schedule {
+  background: #eaf1f6;
+  color: #355e80;
+}
+
+.search-kind.kind-page {
+  background: #eef1ea;
+  color: #4f5954;
 }
 
 .search-result-text {
@@ -2079,7 +2110,53 @@ button {
 .course-code-pill {
   font-family: var(--mono);
   font-size: 10px;
+  font-weight: 600;
   color: var(--muted);
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #f3f5ee;
+}
+
+.subject-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #eef1ea;
+  color: #4b5550;
+  max-width: 100%;
+}
+
+.course-code-pill.accent-lavender,
+.subject-pill.accent-lavender {
+  background: #f0edfa;
+  color: #594a8b;
+}
+
+.course-code-pill.accent-mint,
+.subject-pill.accent-mint {
+  background: #e7f2eb;
+  color: #275b40;
+}
+
+.course-code-pill.accent-peach,
+.subject-pill.accent-peach {
+  background: #fbefe4;
+  color: #965226;
+}
+
+.course-code-pill.accent-blue,
+.subject-pill.accent-blue {
+  background: #eaf1f6;
+  color: #355e80;
+}
+
+.course-code-pill.accent-sage,
+.subject-pill.accent-sage {
+  background: #eef1ea;
+  color: #4b5550;
 }
 
 .grade-pill {
@@ -2090,6 +2167,33 @@ button {
   color: #457152;
   padding: 2px 8px;
   border-radius: 99px;
+}
+
+.grade-pill.grade-a {
+  background: #e3f3e9;
+  color: #23593d;
+}
+
+.grade-pill.grade-a-minus {
+  background: #edf4e9;
+  color: #3d6b4a;
+}
+
+.grade-pill.grade-b {
+  background: #fbf1df;
+  color: #8b5914;
+}
+
+.grade-pill.grade-low {
+  background: #fbece7;
+  color: #9b351b;
+}
+
+.event-conflict-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .mini-course-card strong {
@@ -3211,6 +3315,9 @@ button {
 }
 
 .subject-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 1px solid var(--line);
   background: #f6f8f2;
   color: var(--ink);

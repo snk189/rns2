@@ -7,7 +7,9 @@ import {
 import {
   ATTENDANCE_DATA,
   computeTermGpa,
+  getGradeAccent,
   getSessionStatus,
+  getSubjectAccent,
   SUPPORT_FAQS,
   WEEKLY_TIMETABLE,
 } from '../data/portalData';
@@ -275,10 +277,14 @@ export function CoursesPage({ courses, onNavigate, onOpenCourse }) {
           <article key={course.id} className="panel course-card">
             <div className="course-card-top">
               <div className="course-badges">
-                <span className="course-code-pill">{course.code}</span>
+                <span className={`course-code-pill accent-${course.accent}`}>
+                  {course.code}
+                </span>
                 <span className="credits-pill">{course.credits} CREDITS</span>
               </div>
-              <span className="grade-pill">{course.grade}</span>
+              <span className={`grade-pill ${getGradeAccent(course.grade)}`}>
+                {course.grade}
+              </span>
             </div>
             <h2>{course.title}</h2>
             <p className="course-instructor">{course.instructor}</p>
@@ -425,16 +431,26 @@ export function ResultsPage({ student, courses, assessments, onDownloadTranscrip
             <div key={item.id} className="result-row">
               <div className="result-main">
                 <div className="result-title-line">
+                  <span
+                    className={`accent-dot ${getSubjectAccent(item.course)}`}
+                    aria-hidden="true"
+                  />
                   <strong>{item.title}</strong>
                   {item.isNew && <span className="new-pill">NEW</span>}
                 </div>
-                <span className="result-course">{item.course}</span>
+                <span
+                  className={`subject-pill accent-${getSubjectAccent(item.course)}`}
+                >
+                  {item.course}
+                </span>
                 <p className="result-feedback">{item.feedback}</p>
               </div>
               <div className="result-meta">
                 <span className="result-date">{item.date}</span>
                 <span className="result-score">{item.score}</span>
-                <span className="grade-pill">{item.grade}</span>
+                <span className={`grade-pill ${getGradeAccent(item.grade)}`}>
+                  {item.grade}
+                </span>
               </div>
             </div>
           ))}

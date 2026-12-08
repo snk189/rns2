@@ -4,6 +4,7 @@ import {
   addDaysIso,
   ATTENDANCE_DATA,
   getLocalTodayIso,
+  getSubjectAccent,
   MINIMUM_ATTENDANCE_PERCENT,
   WEEKLY_TIMETABLE,
 } from '../data/portalData';
@@ -284,11 +285,17 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
                 <ul className="event-conflict-list">
                   {conflicts.classes.map((session) => (
                     <li className="event-conflict-row" key={session.id}>
-                      <div>
-                        <strong>{session.title}</strong>
-                        <p className="event-conflict-meta">
-                          {formatDate(session.date)} · {formatClassTime(session.startMinutes)}–{formatClassTime(session.endMinutes)}
-                        </p>
+                      <div className="event-conflict-item">
+                        <span
+                          className={`accent-dot ${session.accent || getSubjectAccent(session.meta)}`}
+                          aria-hidden="true"
+                        />
+                        <div>
+                          <strong>{session.title}</strong>
+                          <p className="event-conflict-meta">
+                            {formatDate(session.date)} · {formatClassTime(session.startMinutes)}–{formatClassTime(session.endMinutes)}
+                          </p>
+                        </div>
                       </div>
                       <button
                         type="button"
@@ -323,7 +330,13 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
                     <li className="event-conflict-row" key={assignment.id}>
                       <div>
                         <strong>{assignment.title}</strong>
-                        <p className="event-conflict-meta">{assignment.subject}</p>
+                        <p className="event-conflict-meta">
+                          <span
+                            className={`subject-pill accent-${getSubjectAccent(assignment.subject)}`}
+                          >
+                            {assignment.subject}
+                          </span>
+                        </p>
                       </div>
                       <span className="event-conflict-meta">Due {formatDate(assignment.dueDate)}</span>
                     </li>

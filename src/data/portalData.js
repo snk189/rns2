@@ -786,3 +786,20 @@ export function buildInitialAssignments() {
     },
   ];
 }
+
+export function getSubjectAccent(text) {
+  const s = String(text || '').toLowerCase();
+  if (s.includes('cs 241') || s.includes('human') || s.includes('hci')) return 'lavender';
+  if (s.includes('cs 210') || s.includes('data structures') || s.includes('algorithm')) return 'mint';
+  if (s.includes('ma 202') || s.includes('statistics')) return 'peach';
+  if (s.includes('rs 105') || s.includes('research')) return 'blue';
+  return 'sage';
+}
+
+export function getGradeAccent(grade) {
+  const g = String(grade || '').trim().replace('-', '−');
+  if (g === 'A') return 'grade-a';
+  if (g === 'A−') return 'grade-a-minus';
+  if (g === 'B+' || g === 'B') return 'grade-b';
+  return 'grade-low';
+}
