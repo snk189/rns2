@@ -2120,6 +2120,7 @@ button {
 .subject-pill {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   font-size: 11px;
   font-weight: 600;
   padding: 2px 8px;
