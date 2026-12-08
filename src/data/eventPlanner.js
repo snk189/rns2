@@ -64,3 +64,26 @@ export function getAttendanceProjection({
     canMeetRequirement: projectedTotal > 0 && minimumClassesToAttend <= classCount,
   };
 }
+
+export function getAttendanceRecovery({ endDate, timetable, attended, total, minimumPercent }) {
+  const shortfall = minimumPercent * total - attended * 100;
+  if (shortfall <= 0 || minimumPercent === 100) return null;
+
+  const classesPerDay = new Map(timetable.map(({ day, sessions }) => [day, sessions.length]));
+  if (![...classesPerDay.values()].some(Boolean)) return null;
+
+  const classes = Math.ceil(shortfall / (100 - minimumPercent));
+  let remaining = classes;
+  let collegeDays = 0;
+  let time = parseDate(endDate, 'end');
+
+  while (remaining > 0) {
+    time += DAY_MS;
+    const day = WEEKDAYS[new Date(time).getUTCDay()];
+    const count = classesPerDay.get(day) ?? 0;
+    if (count > 0) collegeDays += 1;
+    remaining -= count;
+  }
+
+  return { classes, collegeDays, date: new Date(time).toISOString().slice(0, 10) };
+}

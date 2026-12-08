@@ -8,7 +8,7 @@ import {
   MINIMUM_ATTENDANCE_PERCENT,
   WEEKLY_TIMETABLE,
 } from '../data/portalData';
-import { getAttendanceProjection, getEventConflicts } from '../data/eventPlanner';
+import { getAttendanceProjection, getAttendanceRecovery, getEventConflicts } from '../data/eventPlanner';
 import '../styles/event-planner.css';
 
 const [attended, total] = ATTENDANCE_DATA.fall.attended.split('/').map(Number);
@@ -33,7 +33,7 @@ function formatClassTime(minutes) {
   return timeFormat.format(minutes * 60000);
 }
 
-function AttendanceProjection({ projection, classCount, eventName, suggestedSession, onAttend }) {
+function AttendanceProjection({ projection, classCount, eventName, recovery, suggestedSession, onAttend }) {
   const { officialPercent, projectedPercent, meetsRequirement, canMeetRequirement, classesStillNeeded } =
     projection;
   const threshold = MINIMUM_ATTENDANCE_PERCENT;
@@ -102,6 +102,15 @@ function AttendanceProjection({ projection, classCount, eventName, suggestedSess
       <p className="event-projection-note">
         This estimate uses your {attended} of {total} recorded classes and your choices below.
       </p>
+      {recovery && (
+        <div className="event-recovery">
+          <strong>{recovery.collegeDays} college {recovery.collegeDays === 1 ? 'day' : 'days'} to recover</strong>
+          <p>
+            Attend your next {recovery.classes} scheduled {recovery.classes === 1 ? 'class' : 'classes'} after
+            the event to reach {threshold}% by {formatDate(recovery.date)}.
+          </p>
+        </div>
+      )}
       {suggestedSession && (
         <div className="event-suggestion">
           <div>
@@ -144,6 +153,15 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
     : null;
   const suggestedSession = projection?.canMeetRequirement && projection.classesStillNeeded === 1
     ? conflicts.classes.find((session) => !attending.has(session.id))
+    : null;
+  const recovery = projection && !projection.meetsRequirement
+    ? getAttendanceRecovery({
+        endDate: plan.endDate,
+        timetable: WEEKLY_TIMETABLE,
+        attended: attended + classesAttending,
+        total: total + conflicts.classes.length,
+        minimumPercent: MINIMUM_ATTENDANCE_PERCENT,
+      })
     : null;
 
   function updateDraft(field, value) {
@@ -273,6 +291,7 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
             projection={projection}
             classCount={conflicts.classes.length}
             eventName={plan.name}
+            recovery={recovery}
             suggestedSession={suggestedSession}
             onAttend={() => toggleAttending(suggestedSession.id)}
           />

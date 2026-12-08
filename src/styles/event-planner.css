@@ -251,6 +251,19 @@
   font-size: 12px;
 }
 
+.event-recovery {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--projection-accent);
+  background: #30493e;
+}
+
+.event-recovery p {
+  margin: 2px 0 0;
+  color: #e1ece4;
+  font-size: 12px;
+}
+
 .event-suggestion {
   display: flex;
   flex-wrap: wrap;
