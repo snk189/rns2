@@ -92,7 +92,7 @@ export default function Topbar({
       id: `res-${a.id}`,
       kind: 'Result',
       title: `${a.title} (${a.grade})`,
-      subtitle: `${a.course} · ${a.score}`,
+      subtitle: `${a.course} · ${a.score} · ${a.date}`,
       page: 'results',
     }));
     const sessionItems = WEEKLY_TIMETABLE.flatMap((day) =>
@@ -186,6 +186,13 @@ export default function Topbar({
               setSearchOpen(true);
             }}
             onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setSearchOpen(false);
+                setMobileSearchOpen(false);
+                inputRef.current?.blur();
+                return;
+              }
               if (e.key === 'Enter' && searchItems.length > 0) {
                 e.preventDefault();
                 selectResult(searchItems[0]);

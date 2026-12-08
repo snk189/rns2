@@ -555,6 +555,8 @@ export const LANDING_COPY = {
     panelTitle: 'Your campus, all in one place.',
     panelSub: 'Your classes, progress, and campus updates—ready when you are.',
     cta: 'Explore the student portal',
+    privacy: 'Privacy & terms',
+    signedOut: 'You have been signed out of your student session.',
   },
   ES: {
     code: 'ES',
@@ -568,6 +570,8 @@ export const LANDING_COPY = {
     panelTitle: 'Tu campus, en un solo lugar.',
     panelSub: 'Tus clases, progreso y avisos del campus—listos cuando tú lo estés.',
     cta: 'Explorar el portal estudiantil',
+    privacy: 'Privacidad y términos',
+    signedOut: 'Has cerrado sesión en tu portal estudiantil.',
   },
   FR: {
     code: 'FR',
@@ -581,6 +585,8 @@ export const LANDING_COPY = {
     panelTitle: 'Votre campus, au même endroit.',
     panelSub: 'Vos cours, vos progrès et les actualités du campus—à portée de main.',
     cta: 'Ouvrir le portail étudiant',
+    privacy: 'Confidentialité et conditions',
+    signedOut: 'Vous avez été déconnecté de votre session étudiante.',
   },
 };
 

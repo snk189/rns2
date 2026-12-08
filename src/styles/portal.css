@@ -540,7 +540,7 @@ button {
   font-weight: 600;
 }
 
-.lang-menu {
+.popover-menu.lang-menu {
   bottom: calc(100% + 6px);
   top: auto;
   right: 0;
@@ -1000,8 +1000,8 @@ button {
   gap: 8px;
   font-size: 12.5px;
   white-space: nowrap;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .breadcrumb-root {
@@ -1010,6 +1010,7 @@ button {
   padding: 0;
   color: var(--muted);
   font-size: 12.5px;
+  flex-shrink: 0;
 }
 
 .breadcrumb-root:hover {
@@ -1018,11 +1019,15 @@ button {
 
 .breadcrumb-sep {
   color: #b5bcb9;
+  flex-shrink: 0;
 }
 
 .breadcrumb-current {
   font-weight: 600;
   color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbar-right {
@@ -2960,6 +2965,10 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .search-box {
+    width: 196px;
+  }
+
   .login-showcase {
     padding: 28px 24px;
   }
@@ -3094,8 +3103,17 @@ button {
 }
 
 @media (max-width: 480px) {
+  .breadcrumb-root,
+  .breadcrumb-sep {
+    display: none;
+  }
+
   .panel {
     padding: 15px 14px;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
   }
 
   .att-bars-grid {

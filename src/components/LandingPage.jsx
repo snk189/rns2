@@ -165,7 +165,7 @@ export default function LandingPage({
 
             {signedOutBanner && (
               <div className="inline-notice success" role="status">
-                You have been signed out of your student session.
+                {copy.signedOut}
               </div>
             )}
 
@@ -247,7 +247,7 @@ export default function LandingPage({
           <div className="login-footer-left">
             <span>© 2025 Northstar University</span>
             <button type="button" className="link-plain" onClick={onOpenPrivacy}>
-              Privacy &amp; terms
+              {copy.privacy}
             </button>
           </div>
           <div className="lang-wrap" ref={langRef}>
