@@ -36,10 +36,10 @@ export function computeTotalCredits(courses) {
 }
 
 export function computeAttendanceDelta() {
-  const fallPct = parseInt(ATTENDANCE_DATA.fall.overall, 10);
-  const springPct = parseInt(ATTENDANCE_DATA.spring.overall, 10);
+  const fallPct = parseFloat(ATTENDANCE_DATA.fall.overall);
+  const springPct = parseFloat(ATTENDANCE_DATA.spring.overall);
   const diff = fallPct - springPct;
-  return `${diff >= 0 ? '+' : ''}${diff}%`;
+  return `${diff >= 0 ? '+' : ''}${Number(diff.toFixed(1))}%`;
 }
 
 export function getSessionStatus(session, now = new Date()) {
@@ -321,20 +321,20 @@ export const ATTENDANCE_DATA = {
   fall: {
     id: 'fall',
     label: 'Fall semester',
-    overall: '92%',
-    requirementNote: 'Above the 85% university requirement',
-    attended: '47 / 51',
+    overall: '82.6%',
+    requirementNote: 'Below the 85% university requirement',
+    attended: '19 / 23',
     attendedNote: 'Across 4 enrolled courses',
     absences: '04',
     absencesNote: '2 excused · 2 unexcused',
     weekly: [
-      { week: 'Sep 01', present: 82, absent: 18 },
+      { week: 'Sep 01', present: 67, absent: 33 },
       { week: 'Sep 08', present: 100, absent: 0 },
-      { week: 'Sep 15', present: 86, absent: 14 },
+      { week: 'Sep 15', present: 67, absent: 33 },
       { week: 'Sep 22', present: 100, absent: 0 },
-      { week: 'Sep 29', present: 80, absent: 20 },
+      { week: 'Sep 29', present: 67, absent: 33 },
       { week: 'Oct 06', present: 100, absent: 0 },
-      { week: 'Oct 13', present: 90, absent: 10 },
+      { week: 'Oct 13', present: 67, absent: 33 },
       { week: 'Oct 20', present: 100, absent: 0 },
     ],
     recentTitle: 'RECENT CLASSES · FALL SEMESTER',

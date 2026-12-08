@@ -309,6 +309,23 @@ export function CoursesPage({ courses, onNavigate, onOpenCourse }) {
   );
 }
 
+const scheduleClock = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+
+export function ScheduleTimeRange({ startMinutes, endMinutes }) {
+  const start = scheduleClock.format(startMinutes * 60000);
+  const end = scheduleClock.format(endMinutes * 60000);
+  return (
+    <div className="schedule-time" title={start + ' to ' + end}>
+      <strong><time dateTime={start}>{start}</time></strong>
+      <span>–<time dateTime={end}>{end}</time></span>
+    </div>
+  );
+}
+
 export function TimetablePage({ onNavigate }) {
   return (
     <div className="page-stack">
@@ -337,10 +354,7 @@ export function TimetablePage({ onNavigate }) {
             <div className="schedule-list">
               {day.sessions.map((item) => (
                 <div key={item.id} className="schedule-row">
-                  <div className="schedule-time">
-                    <strong>{item.time}</strong>
-                    <span>{item.period}</span>
-                  </div>
+                  <ScheduleTimeRange startMinutes={item.startMinutes} endMinutes={item.endMinutes} />
                   <span className={`accent-dot ${item.accent}`} aria-hidden="true" />
                   <div className="schedule-info">
                     <strong>{item.title}</strong>

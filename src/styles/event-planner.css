@@ -251,6 +251,40 @@
   font-size: 12px;
 }
 
+.event-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #5a7266;
+  border-radius: 8px;
+  background: #30493e;
+}
+
+.event-suggestion span {
+  display: block;
+  margin-top: 2px;
+  color: #cedbd3;
+  font-size: 12px;
+}
+
+.event-suggestion-button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--lime);
+  border-radius: 7px;
+  color: var(--pine);
+  background: var(--lime);
+  font-weight: 700;
+}
+
+.event-suggestion-button:hover {
+  background: #e1f4ab;
+}
+
 .event-conflicts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));

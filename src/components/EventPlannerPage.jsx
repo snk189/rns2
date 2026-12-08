@@ -32,7 +32,7 @@ function formatClassTime(minutes) {
   return timeFormat.format(minutes * 60000);
 }
 
-function AttendanceProjection({ projection, classCount, eventName }) {
+function AttendanceProjection({ projection, classCount, eventName, suggestedSession, onAttend }) {
   const { officialPercent, projectedPercent, meetsRequirement, canMeetRequirement, classesStillNeeded } =
     projection;
   const threshold = MINIMUM_ATTENDANCE_PERCENT;
@@ -101,6 +101,19 @@ function AttendanceProjection({ projection, classCount, eventName }) {
       <p className="event-projection-note">
         This estimate uses your {attended} of {total} recorded classes and your choices below.
       </p>
+      {suggestedSession && (
+        <div className="event-suggestion">
+          <div>
+            <strong>{suggestedSession.title}</strong>
+            <span>
+              {formatDate(suggestedSession.date)} · {formatClassTime(suggestedSession.startMinutes)}–{formatClassTime(suggestedSession.endMinutes)}
+            </span>
+          </div>
+          <button type="button" className="event-suggestion-button" onClick={onAttend}>
+            Attend this class
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -127,6 +140,9 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
         classesAttending,
         minimumPercent: MINIMUM_ATTENDANCE_PERCENT,
       })
+    : null;
+  const suggestedSession = projection?.canMeetRequirement && projection.classesStillNeeded === 1
+    ? conflicts.classes.find((session) => !attending.has(session.id))
     : null;
 
   function updateDraft(field, value) {
@@ -164,11 +180,13 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
   function handleExample() {
     const weekday = new Date(today + 'T00:00:00Z').getUTCDay();
     const startDate = addDaysIso(today, (8 - weekday) % 7);
+    const endDate = addDaysIso(startDate, 2);
+    const { classes } = getEventConflicts({ startDate, endDate, timetable: WEEKLY_TIMETABLE, assignments });
     const example = {
       name: 'Hackathon',
       startDate,
-      endDate: addDaysIso(startDate, 2),
-      attending: [],
+      endDate,
+      attending: classes.slice(0, -1).map((session) => session.id),
     };
     setDraft(example);
     setError('');
@@ -247,6 +265,8 @@ export default function EventPlannerPage({ assignments, plan, onChangePlan, onNa
             projection={projection}
             classCount={conflicts.classes.length}
             eventName={plan.name}
+            suggestedSession={suggestedSession}
+            onAttend={() => toggleAttending(suggestedSession.id)}
           />
           <div className="event-conflicts-grid">
             <section className="panel event-conflicts" aria-labelledby="event-class-heading">

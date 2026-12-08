@@ -8,7 +8,9 @@ import {
   ChevronDownIcon,
   GradCapIcon,
 } from './Icons';
+import { ScheduleTimeRange } from './SubPages';
 import {
+  ATTENDANCE_DATA,
   computeAttendanceDelta,
   computeTermGpa,
   computeTotalCredits,
@@ -155,11 +157,11 @@ export default function OverviewPage({
             </span>
           </div>
           <div className="metric-value">
-            <strong>92%</strong>
+            <strong>{ATTENDANCE_DATA.fall.overall}</strong>
           </div>
           <div className="metric-bottom">
-            <div className="metric-trend positive">
-              <span>↗ {attendanceDelta}</span>
+            <div className={`metric-trend ${parseFloat(attendanceDelta) > 0 ? 'positive' : 'neutral'}`}>
+              <span>{parseFloat(attendanceDelta) > 0 ? '↗' : parseFloat(attendanceDelta) < 0 ? '↘' : '→'} {attendanceDelta}</span>
               <small>vs. last term</small>
             </div>
             <div className="sparkline" aria-hidden="true">
@@ -168,7 +170,7 @@ export default function OverviewPage({
               <span style={{ height: '68%' }} />
               <span style={{ height: '60%' }} />
               <span style={{ height: '80%' }} />
-              <span className="peak" style={{ height: '92%' }} />
+              <span className="peak" style={{ height: ATTENDANCE_DATA.fall.overall }} />
             </div>
           </div>
         </article>
@@ -267,10 +269,7 @@ export default function OverviewPage({
           <div className="schedule-list">
             {todaySessions.map((item) => (
               <div key={item.id} className="schedule-row">
-                <div className="schedule-time">
-                  <strong>{item.time}</strong>
-                  <span>{item.period}</span>
-                </div>
+                <ScheduleTimeRange startMinutes={item.startMinutes} endMinutes={item.endMinutes} />
                 <span className={`accent-dot ${item.accent}`} aria-hidden="true" />
                 <div className="schedule-info">
                   <strong>{item.title}</strong>
