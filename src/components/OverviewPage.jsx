@@ -23,6 +23,13 @@ import {
   WEEKLY_ACTIVITY,
 } from '../data/portalData';
 
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export default function OverviewPage({
   student,
   termInfo,
@@ -36,9 +43,15 @@ export default function OverviewPage({
   const [activityRange, setActivityRange] = useState('thisWeek');
   const [activityMenuOpen, setActivityMenuOpen] = useState(false);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const [greeting, setGreeting] = useState(getGreeting);
 
   const activityMenuRef = useRef(null);
   const courseMenuRef = useRef(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setGreeting(getGreeting()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -84,7 +97,7 @@ export default function OverviewPage({
             <span>{termInfo.heroDate}</span>
           </div>
           <h1 className="hero-title">
-            Good morning, <em>{firstName}.</em>
+            {greeting}, <em>{firstName}.</em>
           </h1>
           <p className="hero-sub">
             You're finding your rhythm. Keep that momentum going.
