@@ -123,7 +123,8 @@ export function EditProfileModal({ open, student, onClose, onSave }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.email.includes('@')) {
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
+    if (!form.name.trim() || !validEmail) {
       setError('Please enter a valid full name and university email.');
       return;
     }
@@ -141,7 +142,7 @@ export function EditProfileModal({ open, student, onClose, onSave }) {
 
   return (
     <ModalShell title="Edit student profile" kicker="MY PROFILE" onClose={onClose}>
-      <form className="modal-form" onSubmit={handleSubmit}>
+      <form className="modal-form" onSubmit={handleSubmit} noValidate>
         <div className="form-two-col">
           <div className="field-group">
             <label htmlFor="edit-name">Full name</label>
