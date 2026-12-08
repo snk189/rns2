@@ -191,7 +191,9 @@ export default function Topbar({
           </button>
           <input
             ref={inputRef}
-            type="search"
+            type="text"
+            role="searchbox"
+            autoComplete="off"
             aria-label="Search portal"
             placeholder="Search anything..."
             value={query}
@@ -203,6 +205,7 @@ export default function Topbar({
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
+                e.stopPropagation();
                 setSearchOpen(false);
                 setMobileSearchOpen(false);
                 inputRef.current?.blur();
